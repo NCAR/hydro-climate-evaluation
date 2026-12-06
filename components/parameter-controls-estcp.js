@@ -124,6 +124,7 @@ const ParameterControls = ({ getters, setters, bucket, fname, settings }) => {
     setRegion,
     setCmip,
     setAgreementToggle,
+    startTour,
   } = setters;
 
 
@@ -708,7 +709,7 @@ const ParameterControls = ({ getters, setters, bucket, fname, settings }) => {
     }
     }, [map])
     return(
-      <Box sx={{
+      <Box data-tour="map-value" sx={{
           backgroundColor: 'rgba(0, 0, 0, 0.9)',
           padding: '10px',
           borderRadius: '5px',
@@ -1525,7 +1526,7 @@ const ParameterControls = ({ getters, setters, bucket, fname, settings }) => {
 
   const SideBySideTag = () => {
     return(
-    <Box>
+    <Box data-tour="side-by-side">
     <Tag value={sideBySide}
          sx={{ color: "black"}}
          onClick={() => setSideBySide((prev) => !prev)}>
@@ -1565,6 +1566,24 @@ const ParameterControls = ({ getters, setters, bucket, fname, settings }) => {
         color="black"
       >
         Accessibility
+      </Button>
+      </Box>
+    );
+  };
+
+  // Step-by-step tour of how to use this page to follow the Taylor et al.
+  // (2026) paper. The tour itself is in components/estcp-tour.js.
+  const TourButton = () => {
+    return (
+      <Box style={{ marginTop: '8px' }}>
+      <Button
+        onClick={startTour}
+        prefix={<Right />}
+        color="black"
+        aria-haspopup="dialog"
+        data-tour="tour-button"
+      >
+        Tour
       </Button>
       </Box>
     );
@@ -1802,7 +1821,8 @@ const ParameterControls = ({ getters, setters, bucket, fname, settings }) => {
     if (computeChoice['Ave.']) {
       return (
         <>
-        <Box sx={{ display: 'flex', justifyContent: 'center' }}>
+        <Box data-tour="compute-choice"
+             sx={{ display: 'flex', justifyContent: 'center' }}>
         <Filter
           values={computeChoice}
           setValues={handleComputeChoiceChange}
@@ -1816,7 +1836,8 @@ const ParameterControls = ({ getters, setters, bucket, fname, settings }) => {
     else if (computeChoice['Dif.']) {
       return (
         <>
-        <Box sx={{ display: 'flex', justifyContent: 'center' }}>
+        <Box data-tour="compute-choice"
+             sx={{ display: 'flex', justifyContent: 'center' }}>
         <Filter
           values={computeChoice}
           setValues={handleComputeChoiceChange}
@@ -1830,7 +1851,8 @@ const ParameterControls = ({ getters, setters, bucket, fname, settings }) => {
     else if (computeChoice['Signal']) {
       return (
         <>
-        <Box sx={{ display: 'flex', justifyContent: 'center' }}>
+        <Box data-tour="compute-choice"
+             sx={{ display: 'flex', justifyContent: 'center' }}>
         <Filter
           values={computeChoice}
           setValues={handleComputeChoiceChange}
@@ -2504,6 +2526,7 @@ const ParameterControls = ({ getters, setters, bucket, fname, settings }) => {
     return(
     <Box
       ref={scrollref}
+      data-tour="controls"
       onScroll={(e) => (lastTop.current = e.currentTarget.scrollTop)}
       sx={{ position: 'absolute', top: 20, left: 20, zIndex: 1000,
             maxHeight: '95vh', overflowY: 'auto',
@@ -2534,6 +2557,7 @@ const ParameterControls = ({ getters, setters, bucket, fname, settings }) => {
       <ResetZoomButton />
       <README />
       <Accessibility />
+      {startTour && <TourButton />}
     </Box>
     );
   };

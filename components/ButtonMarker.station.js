@@ -13,6 +13,7 @@ export default function ButtonMarker({
   lng,
   lat,
   site,
+  markerId,
   size = 18,
   color = '#007aff',
   borderColor = '#fff',
@@ -30,6 +31,8 @@ export default function ButtonMarker({
     el.setAttribute('role', 'button');
     el.setAttribute('aria-label', `Toggle info for ${site ?? 'site'}`);
     el.tabIndex = 0;
+    // lets the site tour (components/estcp-tour.js) find the marker
+    if (markerId) el.dataset.marker = markerId;
 
     Object.assign(el.style, {
       width: `${size}px`,
@@ -83,6 +86,7 @@ export default function ButtonMarker({
         offset: 10,
         maxWidth: "500px",
         maxHeight: "800px",
+        className: markerId ? `site-popup-${markerId}` : '',
       })
         .setLngLat([lng, lat])
         .setDOMContent(box)
@@ -135,7 +139,7 @@ export default function ButtonMarker({
       el.removeEventListener('keydown', handleKey);
       marker.remove();
     };
-  }, [map, lng, lat, site, size, color, borderColor, borderWidth]);
+  }, [map, lng, lat, site, markerId, size, color, borderColor, borderWidth]);
 
   return null;
 }

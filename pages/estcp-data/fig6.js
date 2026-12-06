@@ -34,7 +34,7 @@ export default function Fig6() {
   const SEA = [SEA_nClimGrid, SEA_gridMET, SEA_Livneh, SEA_station];
   const TCM = [TCM_nClimGrid, TCM_gridMET, TCM_Livneh, TCM_station];
 
-  // These two are not plotted in the paper's figure 6
+  // These two are not plotted in the paper's Fig. 7
   // const GRF = [GRF_nClimGrid, GRF_gridMET, GRF_Livneh, GRF_station];
   // const TIW = [TIW_nClimGrid, TIW_gridMET, TIW_Livneh, TIW_station];
   // <AnnualFrostDaysPlot title={'GRF'} seriesArrays={GRF} legendNames={legendNames} />

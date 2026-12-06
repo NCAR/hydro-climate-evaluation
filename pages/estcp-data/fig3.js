@@ -41,10 +41,11 @@ export default function App() {
       color: "black",
     }}
       >
+      {/* the paper's figure numbers (this page's URL is older) */}
       <MultiMaps datasets={fig_a_data} title={fig_a_title} titles={fig_a_titles}
-        fig_label="3a" caption={fig_a_caption}/>
+        fig_label="4a" caption={fig_a_caption}/>
       <MultiMaps datasets={fig_b_data} title={fig_b_title} titles={fig_b_titles}
-        fig_label="3b"caption={fig_b_caption}/>
+        fig_label="4b" caption={fig_b_caption}/>
       </div>
       </div>
   );

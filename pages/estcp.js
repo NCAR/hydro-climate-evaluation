@@ -14,6 +14,7 @@ import { Line as LineCJS } from 'react-chartjs-2';
 import Charts from '../components/charts';
 import ErrorBoundary from '../components/ErrorBoundary';
 import MarkSites from '../components/MarkSites';
+import EstcpTour, { TourMapRegistrar } from '../components/estcp-tour';
 // import MetricControls from '../components/metric-controls'
 // import { NetCDFReader } from "netcdfjs";
 
@@ -50,39 +51,57 @@ const Index = () => {
     setZoom(newZoom)
   }
 
+  // Guided tour (Tour button). Kept here, and drawn once outside the map
+  // instances, so it stays open when Side By Side remounts the maps.
+  const [tourStep, setTourStep] = useState(null)
+  const tourMapRef = useRef(null)
+  const tourArgs = { startTour: () => setTourStep(0), mapRef: tourMapRef }
+  const tour = (
+    <EstcpTour step={tourStep} setStep={setTourStep} mapRef={tourMapRef} />
+  )
+
   if (sideBySide){
     return(
+      <>
       <div key={sideBySide} style={{ display: 'flex', width: '100%', height: '100vh' }}>
         <Box sx={{ flex: 1, backgroundColor: '#f0f0f0', position: 'relative' }}>
           <ClimateMapInstance
             zoomArgs={{center, setCenter, zoom, setZoom, onZoomChange, mapId: 'left' }}
             sideBySideArgs={{ sideBySide, setSideBySide }}
+            tourArgs={tourArgs}
           />
         </Box>
         <Box sx={{ flex: 1, backgroundColor: '#e0e0e0', position: 'relative' }}>
           <ClimateMapInstance
             zoomArgs={{center, setCenter, zoom, setZoom, onZoomChange, mapId: 'right' }}
             sideBySideArgs={{ sideBySide, setSideBySide }}
+            tourArgs={tourArgs}
           />
         </Box>
       </div>
+      {tour}
+      </>
     );
   } else {
       return(
+        <>
         <div key={sideBySide} style={{ display: 'flex', width: '100%', height: '100vh' }}>
           <Box sx={{ flex: 1, backgroundColor: '#f0f0f0', position: 'relative' }}>
           <ClimateMapInstance
             zoomArgs={{center, setCenter, zoom, setZoom, onZoomChange }}
             sideBySideArgs={{ sideBySide, setSideBySide }}
+            tourArgs={tourArgs}
           />
           </Box>
         </div>
+        {tour}
+        </>
     );
   }
 };
 
 
-const ClimateMapInstance = ({ zoomArgs, sideBySideArgs }) => {
+const ClimateMapInstance = ({ zoomArgs, sideBySideArgs, tourArgs }) => {
   const { sideBySide, setSideBySide } = sideBySideArgs
   const {center, setCenter, zoom, setZoom, onZoomChange } = zoomArgs
   const { theme } = useThemeUI();
@@ -214,6 +233,7 @@ const ClimateMapInstance = ({ zoomArgs, sideBySideArgs }) => {
     setRegion,
     setCmip,
     setAgreementToggle,
+    startTour: tourArgs?.startTour,
   };
 
   const fillValue = 3.4028234663852886e38; // black on land, red nans
@@ -404,6 +424,10 @@ const ClimateMapInstance = ({ zoomArgs, sideBySideArgs }) => {
 
 
     <MarkSites />
+    <TourMapRegistrar
+      mapRef={tourArgs?.mapRef}
+      primary={zoomArgs.mapId !== 'right'}
+    />
 
     {/*
     <RegionPlot

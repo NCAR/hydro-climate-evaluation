@@ -20,6 +20,7 @@ export default function MarkSites(){
   const sites = Object.entries(settings.siteData.sites).map(([key, site]) => (
     <ButtonMarker
       key={key}
+      markerId={key}
       lng={site.lon}
       lat={site.lat}
       json_data={jsonBySite[key]}

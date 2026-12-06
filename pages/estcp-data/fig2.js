@@ -29,8 +29,9 @@ export default function App() {
   const fig_b_title = "";
   const fig_a_caption = "Daily minimum temperature (Tmin), averaged over meteorological winter (DJF) fom 1985-2014, with grid cell resolution for each OBGD";
   const fig_b_caption = "Daily maximum temperature (Tmax), averaged over meteorological summer (JJA) fom 1985-2014, with grid cell resolution for each OBGD";
-  const fig_a_label = "2a";
-  const fig_b_label = "2b";
+  // the paper's figure numbers (this page's URL is older)
+  const fig_a_label = "3a";
+  const fig_b_label = "3b";
 
   return (
       <div style={{ padding: 16, fontFamily: "system-ui, sans-serif" }}>

@@ -1,3 +1,5 @@
+import { PAPER_URL } from "./WashingtonLinks";
+
 export default function WashingtonText() {
   return (
     <p>
@@ -7,7 +9,7 @@ export default function WashingtonText() {
       vicinity of the base. For future temperature indices projections based
       on LOCA2 and other datasets, see{" "}
       <a
-        href="https://scholar.google.com"
+        href={PAPER_URL}
         target="_blank"
         rel="noopener noreferrer"
       >
