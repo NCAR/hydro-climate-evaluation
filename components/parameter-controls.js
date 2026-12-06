@@ -12,6 +12,7 @@ import { openGroup } from "zarr";
 import { Scale_Values, getClimRange } from './variableSettings';
 import { Default_Colormaps, readmeUrl } from './variableSettings';
 import { getData } from './getData';
+import { getEnsembleOptions, getModelOptions, resolveModelSelection } from './model-selection';
 
 import {metrics_settings as desertsouthwest_metrics} from
   '../metrics/desertsouthwest_metrics.js';
@@ -168,6 +169,7 @@ const ParameterControls = ({ getters, setters, bucket, fname, settings }) => {
   const [scenario, setScenario] = useState('rcp45');
   const [cmipDif, setCmipDif] = useState('cmip5');
   const [scenarioDif, setScenarioDif] = useState('rcp45');
+  const [ensembleDif, setEnsembleDif] = useState('');
 
 
   const schemeLabels = {
@@ -198,6 +200,20 @@ const ParameterControls = ({ getters, setters, bucket, fname, settings }) => {
       selectedScenario,
       selectedCmip
     );
+    if (baseDir === 'map/') {
+      const selection = resolveModelSelection(settings, downscaling, model, time, ensemble);
+      model = selection.model;
+      ensemble = selection.ensemble;
+      if (dif) {
+        setModelDif(model);
+        setEnsembleDif(ensemble);
+      } else {
+        setModel(model);
+        setEnsemble(ensemble);
+      }
+    } else {
+      ensemble = '';
+    }
     const ensemblePath = ensemble ? `${ensemble}/` : '';
     const url = `${bucket}${baseDir}${downscaling}/${model}/${time}/${ensemblePath}${fname}`;
     if (dif) {
@@ -717,10 +733,16 @@ const ParameterControls = ({ getters, setters, bucket, fname, settings }) => {
   };
 
 
-  const handleEnsembleChange = useCallback((e) => {
-    let ensemble = e.target.value;
-    setEnsemble(ensemble);
-    setUrl(baseDir, downscaling, model, yearRange, ensemble);
+  const handleEnsembleChange = useCallback((e, dif=false) => {
+    const member = e.target.value;
+    setUrl(
+      baseDir,
+      dif ? downscalingDif : downscaling,
+      dif ? modelDif : model,
+      dif ? yearRangeDif : yearRange,
+      member,
+      dif
+    );
   });
 
   const handleYearChange = useCallback((e) => {
@@ -761,7 +783,7 @@ const ParameterControls = ({ getters, setters, bucket, fname, settings }) => {
       downscalingDif,
       modelDif,
       nextYearRange,
-      ensemble,
+      ensembleDif,
       dif_true,
       nextScenario
     );
@@ -795,7 +817,7 @@ const ParameterControls = ({ getters, setters, bucket, fname, settings }) => {
         next.downscaling,
         next.model,
         next.yearRange,
-        ensemble,
+        dif ? ensembleDif : ensemble,
         dif,
         next.scenario,
         nextCmip
@@ -820,24 +842,21 @@ const ParameterControls = ({ getters, setters, bucket, fname, settings }) => {
     const downscalingDif = e.target.value;
     setDownscalingDif(downscalingDif);
     let safe_modelDif = checkDownscalingModel(downscalingDif, true);
-    let safe_ensembleDif = checkModelEnsemble(safe_modelDif, downscalingDif);
+    let safe_ensembleDif = checkModelEnsemble(safe_modelDif, downscalingDif, true);
     setModelDif(safe_modelDif);
     setUrl(baseDir, downscalingDif, safe_modelDif, yearRangeDif,
            safe_ensembleDif, dif_t);
   });
 
-  function checkModelEnsemble(model, downscaling) {
-    let ens = ensemble;
-    if (!ens) {
-      return ens;
-    }
-
-    const ensList = settings.ensemble[downscaling][model];
-    if (!ensList.includes(ens)) {
-      ens = ensList[0];
-      setEnsemble(ens);
-    }
-    return ens;
+  function checkModelEnsemble(model, downscaling, dif=false) {
+    const time = getYearRangeString(
+      dif ? yearRangeDif : yearRange,
+      dif ? scenarioDif : scenario,
+      dif ? cmipDif : cmip
+    );
+    return resolveModelSelection(
+      settings, downscaling, model, time, dif ? ensembleDif : ensemble
+    ).ensemble;
   }
 
   function checkDownscaling(computeChoice) {
@@ -1300,7 +1319,7 @@ const ParameterControls = ({ getters, setters, bucket, fname, settings }) => {
           downscalingDif,
           modelDif,
           yearRangeDif,
-          ensemble,
+          ensembleDif,
           dif_true
         );
       } else {
@@ -1314,7 +1333,7 @@ const ParameterControls = ({ getters, setters, bucket, fname, settings }) => {
           next.downscaling,
           next.model,
           next.yearRange,
-          ensemble,
+          ensembleDif,
           dif_true,
           next.scenario,
           cmipDif
@@ -1351,7 +1370,7 @@ const ParameterControls = ({ getters, setters, bucket, fname, settings }) => {
       // setMapSourceDif(url);
 
     }
-    setUrl(baseDir, downscalingDif, modelDif, yearRangeDif, ensemble, dif_t, choice);
+    setUrl(baseDir, downscalingDif, modelDif, yearRangeDif, ensembleDif, dif_t, choice);
   });
 
   const handleScenarioChange = useCallback((e, dif=false) => {
@@ -1366,7 +1385,7 @@ const ParameterControls = ({ getters, setters, bucket, fname, settings }) => {
       dif ? downscalingDif : downscaling,
       dif ? modelDif : model,
       dif ? yearRangeDif : yearRange,
-      ensemble,
+      dif ? ensembleDif : ensemble,
       dif,
       nextScenario
     );
@@ -1382,7 +1401,7 @@ const ParameterControls = ({ getters, setters, bucket, fname, settings }) => {
     if (choice['Modeling']) {
       // setAveChoice({ 'Modeling': true, 'Observation': false, });
       setAveChoice(choice);
-      const yearRange = Object.keys(settings.past_eras)[0];
+      const yearRange = getDefaultCmipSelection(cmip).yearRange;
       setYearRange(yearRange);
       setUrl(baseDir, downscaling, model, yearRange, ensemble)
     } else if (choice['Observation']) {
@@ -1509,7 +1528,7 @@ const ParameterControls = ({ getters, setters, bucket, fname, settings }) => {
     const modelDif = e.target.value;
     const dif = true
     setModelDif(modelDif);
-    setUrl(baseDir, downscalingDif, modelDif, yearRangeDif, ensemble, dif);
+    setUrl(baseDir, downscalingDif, modelDif, yearRangeDif, ensembleDif, dif);
   });
 
 
@@ -1765,7 +1784,7 @@ const ParameterControls = ({ getters, setters, bucket, fname, settings }) => {
           setColormapName(Default_Colormaps[metric]);
         }
         if (newValues['Dif.']) {
-          yearRange_key = Object.keys(settings.past_eras)[0];
+          yearRange_key = getDefaultCmipSelection(cmip).yearRange;
           setYearRange(yearRange_key);
           setScaleDif(Scale_Values['dif_'+metric]);
           setColormapName(Default_Colormaps['dif_'+metric]);
@@ -2012,19 +2031,30 @@ const ParameterControls = ({ getters, setters, bucket, fname, settings }) => {
     );
   };
 
-  const EnsembleBox = () => {
+  const EnsembleBox = ({dif=false}) => {
+    const time = getYearRangeString(
+      dif ? yearRangeDif : yearRange,
+      dif ? scenarioDif : scenario,
+      dif ? cmipDif : cmip
+    );
+    const members = getEnsembleOptions(
+      settings, dif ? downscalingDif : downscaling, dif ? modelDif : model, time
+    );
+    if (members.length === 0 || members.every((member) => member === '')) {
+      return null;
+    }
     return(
       <>
       <Box sx={{ ...sx.label, mt: [3] }}>Ensemble</Box>
       <Select
           sxSelect={{ bg: 'transparent' }}
           size='xs'
-          onChange={handleEnsembleChange}
+          onChange={(e) => handleEnsembleChange(e, dif)}
           sx={{ mt: [1] }}
-          value={ensemble}
+          value={dif ? ensembleDif : ensemble}
        >
 
-       {settings.ensemble[downscaling][model].map(ens => (
+       {members.map(ens => (
           <option key={ens} value={ens}>
           {ens}
         </option>
@@ -2066,7 +2096,10 @@ const ParameterControls = ({ getters, setters, bucket, fname, settings }) => {
         : settings.downscaling_future;
       downscaling_d = downscalingGroups?.[cmip_l] ?? {};
 
-      model_d = settings.model[downscalingVar] ?? {};
+      const time = getYearRangeString(
+        yearRange_l, dif ? scenarioDif : scenario, cmip_l
+      );
+      model_d = getModelOptions(settings, downscalingVar, time);
     } else {
       downscaling_d = settings.downscaling_climateSignal;
       model_d = settings.model_climateSignal[downscaling];
@@ -2121,7 +2154,7 @@ const ParameterControls = ({ getters, setters, bucket, fname, settings }) => {
         ))}
       </Select>
 
-      {settings.ensemble !== null && <EnsembleBox />}
+      {settings.ensemble != null && !climateSignal && <EnsembleBox dif={dif} />}
 
       <VariableChoiceBox climateSignal={computeChoice['Climate Signal']} />
       {/*(!computeChoice['Climate Signal'] && showMetricLabel)
